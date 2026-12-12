@@ -720,32 +720,122 @@
   }
 }
 
+/* Mobile-only teardown spec deck (hidden on desktop) */
+.mobile-reticle-deck {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .hero-track {
     height: 220vh;
   }
   .hero-pin {
-    align-items: flex-start;
-    padding-top: 82px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-top: 74px;
   }
   .hero-canvas-wrap {
     position: relative;
     inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
     max-height: 44svh;
+  }
+  .hero-reticle-layer {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    max-height: 44svh;
+    left: 0 !important;
+    top: 74px !important;
   }
   .reticle__stem,
   .reticle__card {
     display: none;
   }
+  .reticle__target {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(11, 9, 8, 0.72);
+    border-color: rgba(255, 255, 255, 0.75);
+  }
+  .reticle__target::after {
+    content: attr(data-num);
+    position: static;
+    transform: none;
+    width: auto;
+    height: auto;
+    background: transparent;
+    box-shadow: none;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .reticle.is-focused .reticle__target {
+    background: var(--crimson);
+    border-color: #fff;
+    box-shadow: 0 0 14px rgba(227, 27, 35, 0.85);
+  }
+  .hero-hud {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px var(--pad) 16px;
+    pointer-events: auto;
+  }
   .hero-copy {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    max-width: none;
+    margin-bottom: 10px;
+  }
+  .mobile-reticle-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: -12px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 260ms var(--ease), transform 260ms var(--ease);
+  }
+  .mobile-reticle-deck.is-on {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    position: absolute;
     left: var(--pad);
     right: var(--pad);
-    bottom: 72px;
-    max-width: none;
+    top: 14px;
+  }
+  .mobile-reticle-card {
+    text-align: left;
+    padding: 10px 11px;
+    background: rgba(18, 16, 15, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    transition: border-color 180ms var(--ease), background 180ms var(--ease);
+  }
+  .mobile-reticle-card.is-active {
+    border-color: var(--crimson);
+    background: rgba(227, 27, 35, 0.14);
   }
   .hero-substep {
+    position: absolute;
     left: var(--pad);
     bottom: 20px;
     gap: 8px;
@@ -754,6 +844,7 @@
     display: none;
   }
   .hero-controls {
+    position: absolute;
     right: var(--pad);
     bottom: 14px;
   }
@@ -1393,10 +1484,27 @@
 @media (max-width: 1024px) {
   .config-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .dial-stage {
+    order: 1;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
   }
   .thumb-rail {
     flex-direction: row;
     order: 2;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+  .thumb-btn {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+  }
+  .buy-panel {
+    order: 3;
   }
   .sku-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

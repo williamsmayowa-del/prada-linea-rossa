@@ -15,6 +15,7 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
   const targetFrameRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [activeReticle, setActiveReticle] = useState<string>('lens');
 
   // Detect reduced-motion preference
   useEffect(() => {
@@ -212,13 +213,13 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
             zIndex: 6,
           }}
         >
-          {RETICLES.map((item) => (
+          {RETICLES.map((item, idx) => (
             <div
               key={item.id}
-              className={`reticle reticle--${item.variant} ${isExploded ? 'is-on' : ''}`}
+              className={`reticle reticle--${item.variant} ${isExploded ? 'is-on' : ''} ${activeReticle === item.id ? 'is-focused' : ''}`}
               style={{ left: item.x, top: item.y }}
             >
-              <div className="reticle__target" />
+              <div className="reticle__target" data-num={String(idx + 1)} />
               <div className="reticle__stem" />
               <div className="reticle__card">
                 <div className="reticle__code">{item.code}</div>
@@ -260,6 +261,27 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
                 <CharRoll label={isExploded ? 'Assemble View' : 'Explode Layers'} />
               </button>
             </div>
+          </div>
+
+          {/* Mobile-only 2x2 teardown spec deck rendered cleanly beneath the exploded goggles */}
+          <div
+            className={`mobile-reticle-deck ${isExploded ? 'is-on' : ''}`}
+            aria-hidden={!isExploded}
+          >
+            {RETICLES.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`mobile-reticle-card ${activeReticle === item.id ? 'is-active' : ''}`}
+                onClick={() => setActiveReticle(item.id)}
+              >
+                <div className="reticle__code">
+                  {String(idx + 1).padStart(2, '0')} &middot; {item.code.split(' / ')[1] ?? item.code}
+                </div>
+                <div className="reticle__title">{item.title}</div>
+                <div className="reticle__desc">{item.spec}</div>
+              </button>
+            ))}
           </div>
 
           <div className="hero-substep">
