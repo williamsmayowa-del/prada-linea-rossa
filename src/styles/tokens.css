@@ -1,0 +1,53 @@
+:root {
+  /* Core Palette (Dual Polarity: #0b0908 Obsidian Studio -> #f3f3f2 Studio Light) */
+  --obsidian: #0b0908;
+  --obsidian-soft: #141312;
+  --obsidian-amber: #241911;
+  --studio-light: #f3f3f2;
+  --studio-card: #ececea;
+  --surface-white: #ffffff;
+
+  --fg-dark: #111112;
+  --fg-light: #f6f4ef;
+  --fg-light-75: rgba(246, 244, 239, 0.75);
+  --fg-light-50: rgba(246, 244, 239, 0.5);
+  --fg-light-25: rgba(246, 244, 239, 0.25);
+
+  --fg-dark-70: rgba(17, 17, 18, 0.7);
+  --fg-dark-50: rgba(17, 17, 18, 0.5);
+  --fg-dark-20: rgba(17, 17, 18, 0.16);
+
+  /* Signature Brand Accents */
+  --crimson: #e31b23;
+  --crimson-deep: #a62623;
+  --cobalt: #1d57a6;
+  --ice-veil: #d0edff;
+  --amber-gold: #c67d2e;
+
+  /* Fluid Unit */
+  --u: 1px;
+  --pad: calc(var(--u) * 28);
+  --nav-h: 82px;
+
+  /* Fonts */
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fade: 550ms;
+}
+
+@media (min-width: 1681px) and (min-height: 901px) {
+  :root {
+    --u: max(1px, min(100vw / 1680, 100vh / 900));
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --pad: 16px;
+    --nav-h: 70px;
+  }
+}
