@@ -25,8 +25,28 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Draw helper preserving 16:9 aspect contain/cover inside high-DPI canvas
-  const drawFrame = (idx: number) => {
+  // Track cover-fit frame box so reticles stay locked to hardware at any aspect ratio
+  const [reticleBox, setReticleBox] = useState({ width: 1280, height: 720, left: 0, top: 0 });
+
+  const computeCoverRect = (cw: number, ch: number, imgRatio = 16 / 9) => {
+    const canvasRatio = cw / ch;
+    let dw = cw;
+    let dh = ch;
+    if (canvasRatio > imgRatio) {
+      dh = cw / imgRatio;
+    } else {
+      dw = ch * imgRatio;
+    }
+    return {
+      dw,
+      dh,
+      dx: (cw - dw) / 2,
+      dy: (ch - dh) / 2,
+    };
+  };
+
+  // Draw helper preserving full-bleed cover framing across 1280x720, 1440x900, 1920x1080+
+  const drawFrame = (idx: number, scrubProgress = 0) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -36,7 +56,8 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
     if (!img || !img.complete || !img.naturalWidth) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
+    const parent = canvas.parentElement ?? canvas;
+    const rect = parent.getBoundingClientRect();
     const cw = Math.max(1, Math.round(rect.width * dpr));
     const ch = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -46,17 +67,19 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
 
     ctx.clearRect(0, 0, cw, ch);
     const imgRatio = img.naturalWidth / img.naturalHeight;
-    const canvasRatio = cw / ch;
-    let dw = cw;
-    let dh = ch;
-    if (canvasRatio > imgRatio) {
-      dh = cw / imgRatio;
-    } else {
-      dw = ch * imgRatio;
-    }
-    const dx = (cw - dw) / 2;
-    const dy = (ch - dh) / 2;
-    ctx.drawImage(img, dx, dy, dw, dh);
+    const { dw, dh } = computeCoverRect(cw, ch, imgRatio);
+
+    // On wide desktop assembled view, nudge goggles slightly right so headline never overlaps;
+    // scale cover-fit slightly to avoid any left-edge seam, then glide back to dead center on explode.
+    const isDesktopWide = rect.width >= 1024;
+    const shiftT = isDesktopWide ? 1 - Math.min(1, scrubProgress * 1.4) : 0;
+    const drawW = dw * (1 + shiftT * 0.12);
+    const drawH = dh * (1 + shiftT * 0.12);
+    const baseDx = (cw - drawW) / 2;
+    const baseDy = (ch - drawH) / 2;
+    const shiftRight = shiftT * Math.min(cw * 0.06, -baseDx);
+
+    ctx.drawImage(img, baseDx + shiftRight, baseDy, drawW, drawH);
   };
 
   // Preload all 75 reverse-scrubbed frames (0 = 3.85s assembled, 74 = 1.0s exploded)
@@ -64,13 +87,24 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
     let loaded = 0;
     let cancelled = false;
 
+    const updateReticleBox = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const parent = canvas.parentElement ?? canvas;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const { dw, dh, dx, dy } = computeCoverRect(rect.width, rect.height, 16 / 9);
+      setReticleBox({ width: dw, height: dh, left: dx, top: dy });
+    };
+
     const img0 = new Image();
     img0.src = HERO_FRAME_PATH(0);
     imagesRef.current[0] = img0;
     img0.onload = () => {
       if (cancelled) return;
       loaded += 1;
-      drawFrame(0);
+      updateReticleBox();
+      drawFrame(0, 0);
       onLoadProgress(Math.round((loaded / HERO_FRAME_COUNT) * 100), loaded >= HERO_FRAME_COUNT);
     };
 
@@ -87,8 +121,15 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
       im.onerror = done;
     }
 
-    const onResize = () => drawFrame(Math.round(currentFrameRef.current));
+    const onResize = () => {
+      updateReticleBox();
+      drawFrame(
+        Math.round(currentFrameRef.current),
+        currentFrameRef.current / Math.max(1, HERO_FRAME_COUNT - 1)
+      );
+    };
     window.addEventListener('resize', onResize);
+    updateReticleBox();
     return () => {
       cancelled = true;
       window.removeEventListener('resize', onResize);
@@ -115,7 +156,7 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
           currentFrameRef.current = targetFrameRef.current;
         }
         const frameIdx = Math.min(HERO_FRAME_COUNT - 1, Math.max(0, Math.round(currentFrameRef.current)));
-        drawFrame(frameIdx);
+        drawFrame(frameIdx, currentFrameRef.current / Math.max(1, HERO_FRAME_COUNT - 1));
 
         setProgress((prev) => (Math.abs(prev - p) > 0.008 ? p : prev));
       }
@@ -137,7 +178,7 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
       const next = isExploded ? 0 : 1;
       currentFrameRef.current = next * (HERO_FRAME_COUNT - 1);
       targetFrameRef.current = currentFrameRef.current;
-      drawFrame(Math.round(currentFrameRef.current));
+      drawFrame(Math.round(currentFrameRef.current), next);
       setProgress(next);
       return;
     }
@@ -158,13 +199,15 @@ export function ExplodedHeroStage({ onLoadProgress, onJumpConfigure }: ExplodedH
           />
         </div>
 
-        {/* Aligned unmasked layer matching canvas aspect ratio so reticles remain razor crisp */}
+        {/* Aligned unmasked layer matching exact cover-fit frame so reticles stay locked on 1280/1440/1920 */}
         <div
+          className="hero-reticle-layer"
           style={{
             position: 'absolute',
-            width: 'min(1320px, 100vw)',
-            aspectRatio: '16 / 9',
-            maxHeight: '88svh',
+            width: reticleBox.width,
+            height: reticleBox.height,
+            left: reticleBox.left,
+            top: reticleBox.top,
             pointerEvents: 'none',
             zIndex: 6,
           }}

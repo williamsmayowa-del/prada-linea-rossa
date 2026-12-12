@@ -41,6 +41,7 @@ export function FlagshipConfigurator({
   const totalPrice = colorway.price + kit.delta;
   const activeSpecId = `spsb01-${colorId}-${fitId}`;
   const currentThumb = colorway.thumbs[thumbIdx] ?? colorway.thumbs[0];
+  const isCoverShot = /model|dual-lenses/i.test(currentThumb);
   const dialAngle = thumbIdx * 36;
 
   const visibleSkus =
@@ -115,7 +116,7 @@ export function FlagshipConfigurator({
               <circle cx="110" cy="110" r="76" fill="none" stroke="#e31b23" strokeDasharray="1 11" strokeWidth="1" />
             </svg>
             <img
-              className="dial-stage__img"
+              className={`dial-stage__img ${isCoverShot ? 'dial-stage__img--cover' : 'dial-stage__img--product'}`}
               src={currentThumb}
               alt={`${colorway.name} — angle ${thumbIdx + 1}`}
             />

@@ -505,18 +505,27 @@
 }
 
 .hero-canvas-wrap {
-  position: relative;
-  width: min(1320px, 100vw);
-  aspect-ratio: 16 / 9;
-  max-height: 88svh;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
-  /* Feather outer rectangle invisibly into #0b0908 dark studio backdrop */
-  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 48%, transparent 94%);
-  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 48%, transparent 94%);
+}
+
+.hero-canvas-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(11, 9, 8, 0.72) 0%, rgba(11, 9, 8, 0.28) 28%, transparent 52%),
+    linear-gradient(to top, rgba(11, 9, 8, 0.62) 0%, transparent 26%);
 }
 
 .hero-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -531,26 +540,27 @@
 
 .hero-copy {
   position: absolute;
-  left: max(6%, var(--pad));
-  bottom: calc(var(--pad) + 52px);
-  max-width: 480px;
+  left: clamp(68px, 5vw, 96px);
+  bottom: calc(var(--pad) + 46px);
+  max-width: min(390px, 31vw);
   transition: opacity 200ms linear, transform 200ms linear;
 }
 
 .hero-copy__title {
   margin: 10px 0 0;
-  font-size: clamp(42px, 5.2vw, 84px);
+  font-size: clamp(32px, 3.5vw, 58px);
   font-weight: 300;
-  line-height: 0.92;
-  letter-spacing: -0.055em;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
   color: #fff;
 }
 
 .hero-copy__sub {
-  margin-top: 14px;
-  font-size: 14px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.48;
   color: var(--fg-light-75);
-  max-width: 360px;
+  max-width: 340px;
 }
 
 .hero-substep {
@@ -719,6 +729,10 @@
     padding-top: 82px;
   }
   .hero-canvas-wrap {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
     max-height: 44svh;
   }
   .reticle__stem,
@@ -729,6 +743,7 @@
     left: var(--pad);
     right: var(--pad);
     bottom: 72px;
+    max-width: none;
   }
   .hero-substep {
     left: var(--pad);
@@ -1006,13 +1021,14 @@
   display: grid;
   grid-template-columns: 74px minmax(0, 1.15fr) minmax(0, 0.9fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .thumb-rail {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  align-self: start;
 }
 
 .thumb-btn {
@@ -1040,7 +1056,8 @@
 .dial-stage {
   position: relative;
   background: var(--studio-card);
-  aspect-ratio: 4 / 3;
+  min-height: 460px;
+  height: 100%;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1070,12 +1087,25 @@
 .dial-stage__img {
   position: relative;
   z-index: 2;
-  width: 92%;
-  height: 92%;
-  object-fit: contain;
-  -webkit-mask-image: radial-gradient(ellipse 54% 74% at 50% 54%, #000 46%, transparent 84%);
-  mask-image: radial-gradient(ellipse 54% 74% at 50% 54%, #000 46%, transparent 84%);
+  width: 100%;
+  height: 100%;
   transition: transform 420ms var(--ease);
+}
+
+.dial-stage__img--product {
+  object-fit: contain;
+  padding: 6%;
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 50%, transparent 96%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 52%, #000 50%, transparent 96%);
+}
+
+.dial-stage__img--cover {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: center 22%;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .dial-counter {
